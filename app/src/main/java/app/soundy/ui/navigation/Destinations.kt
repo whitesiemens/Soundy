@@ -1,6 +1,8 @@
 package app.soundy.ui.navigation
 
 object Destinations {
+    const val Auth = "auth"
+
     sealed class BottomDestination(val route: String, val label: String) {
         data object Home : BottomDestination("home", "Home")
         data object Search : BottomDestination("search", "Search")

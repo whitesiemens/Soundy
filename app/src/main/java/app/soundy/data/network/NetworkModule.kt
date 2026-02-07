@@ -34,4 +34,7 @@ object NetworkModule {
 
     fun api(baseUrl: String): SoundCloudApi =
         retrofit(baseUrl).create(SoundCloudApi::class.java)
+
+    fun authApi(baseUrl: String): AuthApi =
+        retrofit(baseUrl).create(AuthApi::class.java)
 }

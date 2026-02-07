@@ -4,6 +4,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -14,15 +15,18 @@ android {
         applicationId = "app.soundy"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
-        // Make BuildConfig fields available
+        // Make BuildConfig fields available.
+        // IMPORTANT: Keep secrets out of Git (use ~/.gradle/gradle.properties or local.properties).
         buildConfigField("String", "OAUTH_CLIENT_ID", ""${p("SOUNDCLOUD_CLIENT_ID")}"")
+        buildConfigField("String", "OAUTH_CLIENT_SECRET", ""${p("SOUNDCLOUD_CLIENT_SECRET")}"")
+
         buildConfigField("String", "OAUTH_AUTH_ENDPOINT", ""${p("SOUNDCLOUD_AUTH_ENDPOINT", "https://secure.soundcloud.com/authorize")}"")
         buildConfigField("String", "OAUTH_TOKEN_ENDPOINT", ""${p("SOUNDCLOUD_TOKEN_ENDPOINT", "https://secure.soundcloud.com/oauth/token")}"")
         buildConfigField("String", "OAUTH_REDIRECT_URI", ""${p("SOUNDCLOUD_REDIRECT_URI", "app.soundy://oauth/callback")}"")
-        buildConfigField("String", "OAUTH_SCOPES", ""${p("SOUNDCLOUD_SCOPES", "non-expiring")}"")
+        buildConfigField("String", "OAUTH_SCOPES", ""${p("SOUNDCLOUD_SCOPES", "")}"") // scopes optional for SC
     }
 
     buildTypes {
@@ -33,9 +37,7 @@ android {
                 "proguard-rules.pro"
             )
         }
-        debug {
-            // keep default
-        }
+        debug { }
     }
 
     compileOptions {
@@ -49,10 +51,6 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.15"
     }
 
     packaging {
@@ -75,8 +73,18 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
+    // Lifecycle / ViewModel in Compose
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+
     // Navigation
     implementation("androidx.navigation:navigation-compose:2.8.5")
+
+    // Browser (Custom Tabs) for OAuth
+    implementation("androidx.browser:browser:1.8.0")
+
+    // DataStore for session persistence
+    implementation("androidx.datastore:datastore-preferences:1.1.2")
 
     // Networking
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
